@@ -23,7 +23,8 @@ class TestRoundTemperatureToStep(unittest.TestCase):
 
     def test_other_device_family_compatibility_fallback(self) -> None:
         # CC/CF devices in midea-local 6.2.0 do not expose temperature_step.
-        self.assertEqual(round_temperature_to_step(22.3, getattr(object(), "temperature_step", 0.5)), 22.5)
+        step = getattr(object(), "temperature_step", 0.5)
+        self.assertEqual(round_temperature_to_step(22.3, step), 22.5)
 
 
 if __name__ == "__main__":
