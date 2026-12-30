@@ -192,10 +192,8 @@ class MideaClimate(MideaEntity, ClimateEntity):
         if ATTR_TEMPERATURE not in kwargs:
             return
         temperature = float(kwargs[ATTR_TEMPERATURE])
-        # midea-local 6.2.0 exposes the device's negotiated temperature step.
-        # Do not force every appliance to half-degree increments.
-        # Only AC devices expose the negotiated temperature step in midea-local 6.2.0.
-        # Other climate device families keep the historical half-degree behavior.
+        # Use the negotiated increment when this device family exposes one.
+        # Other climate device families retain the historical half-degree behavior.
         temperature_step = getattr(self._device, "temperature_step", 0.5)
         if (
             isinstance(temperature_step, bool)
