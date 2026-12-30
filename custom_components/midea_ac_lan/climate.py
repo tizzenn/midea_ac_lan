@@ -1,7 +1,6 @@
 """Midea Climate entries."""
 
 import logging
-from math import floor, isfinite
 from typing import Any, ClassVar, TypeAlias, cast
 
 from homeassistant.components.climate import (
@@ -54,6 +53,7 @@ from midealocal.devices.fb import MideaFBDevice
 from .const import DEVICES, DOMAIN, FanSpeed
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
+from .temperature import round_temperature_to_step
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -191,20 +191,9 @@ class MideaClimate(MideaEntity, ClimateEntity):
         """Midea Climate set temperature."""
         if ATTR_TEMPERATURE not in kwargs:
             return
-        temperature = float(kwargs[ATTR_TEMPERATURE])
-        # Use the negotiated increment when this device family exposes one.
-        # Other climate device families retain the historical half-degree behavior.
-        temperature_step = getattr(self._device, "temperature_step", 0.5)
-        if (
-            isinstance(temperature_step, bool)
-            or not isinstance(temperature_step, (int, float))
-            or not isfinite(temperature_step)
-            or temperature_step <= 0
-        ):
-            temperature_step = 0.5
-        temperature = round(
-            floor((temperature / temperature_step) + 0.5) * temperature_step,
-            2,
+        temperature = round_temperature_to_step(
+            float(kwargs[ATTR_TEMPERATURE]),
+            getattr(self._device, "temperature_step", 0.5),
         )
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
         if hvac_mode == HVACMode.OFF:
