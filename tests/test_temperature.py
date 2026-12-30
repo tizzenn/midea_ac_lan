@@ -1,0 +1,30 @@
+"""Unit tests for device temperature-step rounding."""
+
+import unittest
+
+from custom_components.midea_ac_lan.temperature import round_temperature_to_step
+
+
+class TestRoundTemperatureToStep(unittest.TestCase):
+    """Verify negotiated increments and safe fallback behavior."""
+
+    def test_whole_degree_device(self) -> None:
+        self.assertEqual(round_temperature_to_step(22.4, 1), 22)
+        self.assertEqual(round_temperature_to_step(22.5, 1), 23)
+
+    def test_half_degree_device(self) -> None:
+        self.assertEqual(round_temperature_to_step(22.2, 0.5), 22)
+        self.assertEqual(round_temperature_to_step(22.3, 0.5), 22.5)
+
+    def test_missing_or_invalid_step_uses_half_degree(self) -> None:
+        for step in (None, True, False, 0, -1, float("nan"), float("inf"), "1"):
+            with self.subTest(step=step):
+                self.assertEqual(round_temperature_to_step(22.3, step), 22.5)
+
+    def test_other_device_family_compatibility_fallback(self) -> None:
+        # CC/CF devices in midea-local 6.2.0 do not expose temperature_step.
+        self.assertEqual(round_temperature_to_step(22.3, getattr(object(), "temperature_step", 0.5)), 22.5)
+
+
+if __name__ == "__main__":
+    unittest.main()
