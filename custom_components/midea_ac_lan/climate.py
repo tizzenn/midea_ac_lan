@@ -1,6 +1,7 @@
 """Midea Climate entries."""
 
 import logging
+from math import floor, isfinite
 from typing import Any, ClassVar, TypeAlias, cast
 
 from homeassistant.components.climate import (
@@ -190,7 +191,20 @@ class MideaClimate(MideaEntity, ClimateEntity):
         """Midea Climate set temperature."""
         if ATTR_TEMPERATURE not in kwargs:
             return
-        temperature = float(int((float(kwargs[ATTR_TEMPERATURE]) * 2) + 0.5)) / 2
+        temperature = float(kwargs[ATTR_TEMPERATURE])
+        # midea-local 6.2.0 exposes the device's negotiated temperature step.
+        # Do not force every appliance to half-degree increments.
+        temperature_step = self._device.temperature_step
+        if (
+            not isinstance(temperature_step, (int, float))
+            or not isfinite(temperature_step)
+            or temperature_step <= 0
+        ):
+            temperature_step = 0.5
+        temperature = round(
+            floor((temperature / temperature_step) + 0.5) * temperature_step,
+            2,
+        )
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
