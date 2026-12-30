@@ -196,7 +196,8 @@ class MideaClimate(MideaEntity, ClimateEntity):
         # Do not force every appliance to half-degree increments.
         temperature_step = self._device.temperature_step
         if (
-            not isinstance(temperature_step, (int, float))
+            isinstance(temperature_step, bool)
+            or not isinstance(temperature_step, (int, float))
             or not isfinite(temperature_step)
             or temperature_step <= 0
         ):
