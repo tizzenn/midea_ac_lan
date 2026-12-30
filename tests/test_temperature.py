@@ -1,8 +1,16 @@
 """Unit tests for device temperature-step rounding."""
 
 import unittest
+from pathlib import Path
+from runpy import run_path
 
-from custom_components.midea_ac_lan.temperature import round_temperature_to_step
+
+round_temperature_to_step = run_path(
+    str(
+        Path(__file__).parents[1]
+        / "custom_components/midea_ac_lan/temperature.py"
+    )
+)["round_temperature_to_step"]
 
 
 class TestRoundTemperatureToStep(unittest.TestCase):
