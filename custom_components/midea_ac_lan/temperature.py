@@ -4,7 +4,11 @@ from math import floor, isfinite
 
 
 def round_temperature_to_step(temperature: float, temperature_step: object) -> float:
-    """Round a target temperature to the device's supported increment."""
+    """Round a target temperature to the device's supported increment.
+
+    Returns:
+        The rounded target temperature in degrees Celsius.
+    """
     if (
         isinstance(temperature_step, bool)
         or not isinstance(temperature_step, (int, float))
