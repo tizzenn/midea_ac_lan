@@ -4,9 +4,8 @@ import unittest
 from pathlib import Path
 from runpy import run_path
 
-
 round_temperature_to_step = run_path(
-    str(Path(__file__).parents[1] / "custom_components/midea_ac_lan/temperature.py")
+    str(Path(__file__).parents[1] / "custom_components/midea_ac_lan/temperature.py"),
 )["round_temperature_to_step"]
 
 WHOLE_DEGREE_LOW = 22
