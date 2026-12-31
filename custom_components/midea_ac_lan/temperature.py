@@ -8,6 +8,7 @@ def round_temperature_to_step(temperature: float, temperature_step: object) -> f
 
     Returns:
         The rounded target temperature in degrees Celsius.
+
     """
     if (
         isinstance(temperature_step, bool)
