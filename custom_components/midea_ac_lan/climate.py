@@ -53,6 +53,7 @@ from midealocal.devices.fb import MideaFBDevice
 from .const import DEVICES, DOMAIN, FanSpeed
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
+from .temperature import round_temperature_to_step
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -190,7 +191,10 @@ class MideaClimate(MideaEntity, ClimateEntity):
         """Midea Climate set temperature."""
         if ATTR_TEMPERATURE not in kwargs:
             return
-        temperature = float(int((float(kwargs[ATTR_TEMPERATURE]) * 2) + 0.5)) / 2
+        temperature = round_temperature_to_step(
+            float(kwargs[ATTR_TEMPERATURE]),
+            getattr(self._device, "temperature_step", 0.5),
+        )
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
